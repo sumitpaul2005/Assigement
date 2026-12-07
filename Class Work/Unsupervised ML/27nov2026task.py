@@ -8,7 +8,7 @@ from sklearn.model_selection import train_test_split
 df = pd.read_csv("Wholesale customers data.csv")
 print(df)
 
-X = df[["Channel" , "Region" , "Fresh" , "Milk" , "Grocery" , "Frozen" , "Detergents_Paper" , "Delicassen"]]
+X = df[["Fresh" , "Milk" , "Grocery" , "Frozen" , "Detergents_Paper" , "Delicassen"]]
 
 scaler = StandardScaler()
 X = scaler.fit_transform(X)

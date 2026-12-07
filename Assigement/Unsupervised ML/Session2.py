@@ -132,7 +132,7 @@ print("Lower Mean Inertia Method:", best_method)
 """
 
 # Q3. <p>Choose k with the Elbow Method: fit `KMeans(n_clusters=k, init='k-means++', n_init=10, random_state=42)` for k from 1 to 10, save the inertia-against-k plot as 'coaching_elbow.png' and print your chosen k. Refit with it, add a cluster column to the students data, print the mean of every feature per cluster and save 'coaching_clusters.csv'. Run Restart & Run All, then push the notebook and output files to your GitHub repository 'unsupervised_ml_portfolio' in a folder named '02_kmeans'.</p>
-
+"""
 df = pd.read_csv("students_200.csv")
 print(df)
 
@@ -142,7 +142,7 @@ scaler = StandardScaler()
 X = scaler.fit_transform(X)
 
 wcss = []
-"""for i in range(1,11):
+for i in range(1,11):
     kmeans = KMeans(
         n_clusters=i,
         init="k-means++",
@@ -157,7 +157,7 @@ plt.xlabel("Number of Clusters (K)")
 plt.ylabel("Inertia (WCSS)")
 plt.title("Elbow Method")
 plt.show()
-"""
+
 
 model = KMeans(
     n_clusters=3,
@@ -171,3 +171,82 @@ df["cluster"] = model.fit_predict(X)
 
 cluster_mean = df.groupby("cluster").mean(numeric_only=True)
 print("Cluster wise mean : \n",cluster_mean)
+
+df.to_csv("coaching_clusters.csv", index=False)
+
+print("coaching_clusters.csv saved successfully")
+"""
+# Q4. <p>Generate 240 students for a fictional coaching class in a notebook named 'coaching_kmeans.ipynb': student_id, avg_marks (30 to 98), attendance_pct (40 to 100) and weekly_study_hours (0 to 25), built from four hidden student types of 60 each with clearly different averages (`np.random.seed(42)`, `np.clip` to the ranges). Save 'coaching_students.csv', plot marks against attendance as 'coaching_scatter.png', and standardise the three features with `StandardScaler` into X_scaled of shape (240, 3).</p>
+
+np.random.seed(42)
+
+# Top Performance
+
+marks1 = np.random.normal(88,5,60)
+attendence1 = np.random.normal(92,4,60)
+hours1 = np.random.normal(22,2,60)
+
+# Avg Performance 
+
+marks2 = np.random.normal(70,6,60)
+attendence2 = np.random.normal(78,5,60)
+hours2 = np.random.normal(14,3,60)
+
+# Low Performance 
+
+marks3 = np.random.normal(45,7,60)
+attendence3 = np.random.normal(55,7,60)
+hours3 = np.random.normal(5,2,60)
+
+# Irregular students (60 students)
+marks4 = np.random.normal(65, 6, 60)
+attendance4 = np.random.normal(48, 5, 60)
+hours4 = np.random.normal(8, 2, 60)
+
+# Combine all students
+avg_marks = np.concatenate([marks1, marks2, marks3, marks4])
+attendance_pct = np.concatenate([attendence1, attendence2, attendence3, attendance4])
+weekly_study_hours = np.concatenate([hours1, hours2, hours3, hours4])
+
+# Apply limits
+avg_marks = np.clip(avg_marks, 30, 98)
+attendance_pct = np.clip(attendance_pct, 40, 100)
+weekly_study_hours = np.clip(weekly_study_hours, 0, 25)
+
+# Shuffle students
+idx = np.random.permutation(240)
+
+df = pd.DataFrame({
+    "student_id": [f"S{i:03d}" for i in range(1, 241)],
+    "avg_marks": avg_marks[idx],
+    "attendance_pct": attendance_pct[idx],
+    "weekly_study_hours": weekly_study_hours[idx]
+})
+
+print(df.head())
+print(df.shape)
+
+df.to_csv("coaching_students.csv", index=False)
+
+print("CSV saved successfully!")
+
+plt.figure(figsize=(8, 5))
+
+plt.scatter(
+    df["avg_marks"],
+    df["attendance_pct"]
+)
+
+plt.xlabel("Average Marks")
+plt.ylabel("Attendance Percentage")
+plt.title("Students Marks vs Attendance")
+
+plt.savefig("coaching_scatter.png", dpi=300)
+plt.show()
+
+X = df[["avg_marks" , "attendance_pct" , "weekly_study_hours"]]
+
+scaler = StandardScaler()
+X_scaler = scaler.fit_transform(X)
+
+print(X_scaler.shape)

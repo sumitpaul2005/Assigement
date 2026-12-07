@@ -137,3 +137,50 @@ false_alarms = len(
 print(new_rating)
 """
 
+# Q4. <p>Build a similar-flat recommender from the 24 hourly columns of 'society_unlabelled.csv': create a 300 by 300 flat-to-flat correlation table, print the 3 flats most similar to F001 (not F001 itself), save them with their correlation as 'similar_flats.csv', and print whether all 3 share F001's household_type in the labelled file. Run Restart & Run All, then push the notebook and output files to your GitHub repository 'unsupervised_ml_portfolio' in a folder named '01_intro'. Hint: `df.set_index('flat_id')[hour_cols].T.corr()` correlates flats, not hours.</p>
+
+df = pd.read_csv("society_unlabelled.csv")
+print(df)
+
+hour_cols = df.drop(["flat_id","avg_daily_units"],axis=1).columns
+print(len(hour_cols))
+
+cor = df.set_index('flat_id')[hour_cols].T.corr()
+print(cor.shape)
+print(cor.head())
+
+similar = cor["F001"].drop("F001").sort_values(ascending=False)
+top = similar.head(3)
+
+print(top)
+
+result = top.reset_index()
+
+result.columns = ["flat_id", "correlation"]
+
+print(result)
+
+result.to_csv("similar_flats.csv", index=False)
+
+labelled = pd.read_csv("society_labelled.csv")
+
+print(labelled.head())
+print(labelled.columns)
+
+f001_type = labelled.loc[
+    labelled["flat_id"] == "F001",
+    "household_type"
+].iloc[0]
+
+top3_types = labelled[
+    labelled["flat_id"].isin(top.index)
+][["flat_id", "household_type"]]
+
+print("F001 household type:", f001_type)
+
+print("\nSimilar flats household types:")
+print(top3_types)
+
+all_same = (top3_types["household_type"] == f001_type).all()
+
+print("\nDo all 3 flats share F001's household type?", all_same)

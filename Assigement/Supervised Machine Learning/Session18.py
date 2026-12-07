@@ -143,9 +143,6 @@ for i in grid:
     
 # Q5. Use ChatGPT or Copilot to help you write a function that takes any classifier and dataset, runs k-fold cross-validation using cross_val_score(), and returns the mean and standard deviation of the scores. Paste the code you generated and briefly describe how the AI tool improved your solution.
 
-from sklearn.model_selection import cross_val_score
-import numpy as np
-
 def evaluate_model(model, X, y, cv=5):
 
     scores = cross_val_score(
@@ -164,9 +161,6 @@ def evaluate_model(model, X, y, cv=5):
     print("Standard Deviation:", std_score)
 
     return mean_score, std_score
-
-from sklearn.datasets import load_wine
-from sklearn.ensemble import RandomForestClassifier
 
 w = load_wine()
 

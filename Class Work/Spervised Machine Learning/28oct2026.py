@@ -73,7 +73,6 @@ plt.show()
 df = pd.read_csv("Titanic-Dataset_2.csv")
 
 df['Age'] = df['Age'].fillna(df['Age'].mean())
-df['Cabin'] = df['Cabin'].fillna(df['Cabin'].median())
 
 df = pd.get_dummies(
     df,
@@ -81,9 +80,7 @@ df = pd.get_dummies(
     drop_first=True
 )
 
-
-
-X = df.drop(columns=['Survived', 'Embarked', 'Name', 'PassengerId','Cabin'])
+X = df.drop(['Survived', 'Embarked', 'Name', 'PassengerId','Cabin'],axis=1)
 y = df["Survived"]
 
 X_train,X_test,y_train,y_test = train_test_split(
