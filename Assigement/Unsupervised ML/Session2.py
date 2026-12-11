@@ -4,87 +4,82 @@ import matplotlib.pyplot as plt
 from sklearn.cluster import KMeans
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
+from sklearn.neighbors import NearestNeighbors
 
 # Q1. <p>Build K-Means from scratch with NumPy in the same notebook: take 4 random rows of X_scaled (seed 42) as starting centroids, assign each student to the nearest centroid, move each centroid to the mean of its students, and stop when centroids stop moving (`np.allclose`) or after 100 rounds. Pass the distance as a function argument and run it with 'euclidean' and 'manhattan' from the same starting centroids, then print the rounds taken and the number of students whose cluster differs. Hint: If a cluster becomes empty, keep its old centroid.</p>
-"""
+
+
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.preprocessing import StandardScaler
+from sklearn.neighbors import NearestNeighbors
+
 df = pd.read_csv("Mall_Customers (1).csv")
 
-X = df[["Annual Income (k$)","Spending Score (1-100)"]]
+X = df[["Annual Income (k$)", "Spending Score (1-100)"]]
 
 scaled = StandardScaler()
 X = scaled.fit_transform(X)
 
-np.random.seed(42)
-random_idx = np.random.choice(len(X),4,replace=False)
-print(random_idx)
+centroids = X[:4].copy()
 
-centroids = X[random_idx].copy()
-print(centroids)
-
-def kmeans_scratch(X, centroids, distance="euclidean", max_iter=100):
+def kmeans(X, centroids, method):
 
     centroids = centroids.copy()
 
-    for i in range(max_iter):
+    for i in range(100):
 
-        # Calculate distance
-        if distance == "euclidean":
-            distances = np.sqrt(
-                ((X[:, np.newaxis] - centroids) ** 2).sum(axis=2)
-            )
+        old_centroids = centroids.copy()
 
-        elif distance == "manhattan":
-            distances = np.abs(
-                X[:, np.newaxis] - centroids
-            ).sum(axis=2)
+        kne = NearestNeighbors(
+            metric=method,
+            n_neighbors=1
+        )
 
-        else:
-            raise ValueError("Invalid distance")
+        kfit = kne.fit(centroids)
 
-        # Assign nearest cluster
-        labels = np.argmin(distances, axis=1)
+        dist, ind = kfit.kneighbors(X)
 
-        # Calculate new centroids
-        new_centroids = centroids.copy()
+        labels = ind.flatten()
 
-        for j in range(len(centroids)):
+        for j in range(4):
 
-            points = X[labels == j]
+            if np.any(labels == j):
+                centroids[j] = X[labels == j].mean(axis=0)
 
-            if len(points) > 0:
-                new_centroids[j] = points.mean(axis=0)
+        if np.allclose(old_centroids, centroids):
+            break
 
-        # Check whether centroids have stopped changing
-        if np.allclose(centroids, new_centroids):
-            return labels, new_centroids, i + 1
+    return labels, i + 1
 
-        centroids = new_centroids
-
-    return labels, centroids, max_iter
-
-e_labels, e_centroids, e_rounds = kmeans_scratch(
-    X,
-    centroids,
-    distance="euclidean"
-)
-m_labels, m_centroids, m_rounds = kmeans_scratch(
-    X,
-    centroids,
-    distance="manhattan"
+elabels, erounds = kmeans(
+    X, centroids.copy(), "euclidean"
 )
 
-different = np.sum(e_labels != m_labels)
+mlabels, mrounds = kmeans(
+    X, centroids.copy(), "manhattan"
+)
 
-print("Euclidean Rounds:", e_rounds)
-print("Manhattan Rounds:", m_rounds)
+different = np.sum(elabels != mlabels)
 
-print("Students with different clusters:", different)
+print("Euclidean rounds:", erounds)
+print("Manhattan rounds:", mrounds)
+print("Different cluster assignments:", different)
 
-df["euclidean_cluster"] = e_labels
-df["manhattan_cluster"] = m_labels
+plt.figure(figsize=(12, 5))
 
-print(df.head())
-"""
+plt.subplot(1, 2, 1)
+plt.scatter(X[:, 0], X[:, 1], c=elabels, cmap="viridis")
+plt.title("Euclidean K-Means")
+
+plt.subplot(1, 2, 2)
+plt.scatter(X[:, 0], X[:, 1], c=mlabels, cmap="viridis")
+plt.title("Manhattan K-Means")
+
+plt.tight_layout()
+plt.show()
+
 
 # Q2. <p>Compare the two initialisation methods of scikit-learn `KMeans` on X_scaled with k=4: run `init='random'` and `init='k-means++'`, each with `n_init=1`, for `random_state` 0 to 9. Record inertia_ and n_iter_ for all 20 runs, save the mean, minimum and maximum of both measures for each method as 'init_comparison.csv', and print which method has the lower mean inertia.</p>
 """
@@ -177,7 +172,7 @@ df.to_csv("coaching_clusters.csv", index=False)
 print("coaching_clusters.csv saved successfully")
 """
 # Q4. <p>Generate 240 students for a fictional coaching class in a notebook named 'coaching_kmeans.ipynb': student_id, avg_marks (30 to 98), attendance_pct (40 to 100) and weekly_study_hours (0 to 25), built from four hidden student types of 60 each with clearly different averages (`np.random.seed(42)`, `np.clip` to the ranges). Save 'coaching_students.csv', plot marks against attendance as 'coaching_scatter.png', and standardise the three features with `StandardScaler` into X_scaled of shape (240, 3).</p>
-
+"""
 np.random.seed(42)
 
 # Top Performance
@@ -250,3 +245,4 @@ scaler = StandardScaler()
 X_scaler = scaler.fit_transform(X)
 
 print(X_scaler.shape)
+"""

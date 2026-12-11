@@ -3,71 +3,42 @@ import numpy as np
 import matplotlib.pyplot as plt
 from sklearn.cluster import KMeans
 from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
 
 # Q1. <p>Generate a dataset of 300 flats for a fictional housing society in a notebook named 'society_unsupervised_intro.ipynb', using `np.random.seed(42)`: flat_id (F001 to F300), 24 hourly columns hr_00 to hr_23 (average units used), avg_daily_units (their sum) and a hidden household_type (morning_peak, evening_peak or all_day) with clearly different hourly curves. Save 'society_labelled.csv', then save 'society_unlabelled.csv' without household_type and print both shapes. Hint: Use `df.drop(columns='household_type')`.</p>
-"""
-np.random.seed(42)
 
-n = 300
-flat_id = [f"F{i:03d}" for i in range(1, n+1)]
+df = pd.read_csv("society_unlabelled.csv")
+print(df)
 
-types = np.random.choice(
-    ["morning_peak", "evening_peak", "all_day"],
-    n
+X = df.drop(["flat_id","avg_daily_units"],axis=1)
+
+scaler = StandardScaler()
+X = scaler.fit_transform(X)
+
+model = KMeans(
+    n_clusters=3,
+    n_init=10,
+    init="k-means++",
+    random_state=42
 )
+label = model.fit_predict(X)
+print("cluster : ",label)
 
-hours = np.arange(24)
-
-morning = 0.25 + 2.8 * np.exp(-0.5*((hours-7)/1.8)**2)
-
-evening = 0.25 + 3.0 * np.exp(-0.5*((hours-20)/2)**2)
-
-all_day = 1.35 + 0.35 * np.exp(-0.5*((hours-9)/4)**2)
-
-curves = {
-    "morning_peak": morning,
-    "evening_peak": evening,
-    "all_day": all_day
-}
-
-data = []
-
-for i in range(n):
-
-    scale = np.random.uniform(0.8, 1.25)
-    noise = np.random.normal(0, 0.12, 24)
-
-    usage = np.maximum(
-        0.05,
-        curves[types[i]] * scale + noise
-    )
-
-    row = {
-        "flat_id": flat_id[i]
-    }
-
-    for h in range(24):
-        row[f"hr_{h:02d}"] = round(usage[h], 2)
-
-    row["avg_daily_units"] = round(usage.sum(), 2)
-    row["household_type"] = types[i]
-
-    data.append(row)
-
-df = pd.DataFrame(data)
-
-df.to_csv("society_labelled.csv", index=False)
-
-df_unlabelled = df.drop(columns="household_type")
-
-df_unlabelled.to_csv("society_unlabelled.csv", index=False)
-
-print("Labelled Shape:", df.shape)
-print("Unlabelled Shape:", df_unlabelled.shape)
-
-print(df.head())
-print(df_unlabelled.head())
-"""
+plt.scatter(
+    X[:,0],
+    X[:,1],
+    cmap="coolwarm",
+    c=label
+)
+plt.scatter(
+    model.cluster_centers_[:,0],
+    model.cluster_centers_[:,1],
+    color="red"
+)
+plt.title("KMeans Clustering (Centroid)")
+plt.xlabel("X1")
+plt.ylabel("X2")
+plt.show()
 
 # Q2. <p>Group the flats by hand using only 'society_unlabelled.csv'. Add morning_units (sum of hr_06 to hr_09) and evening_units (sum of hr_18 to hr_22), save one scatter chart of them as 'manual_groups.png', write threshold rules that fill a manual_group column, and print a `pd.crosstab` of manual_group against household_type from the labelled file. Constraint: Do not use any clustering or PCA yet.</p>
 """
@@ -138,7 +109,7 @@ print(new_rating)
 """
 
 # Q4. <p>Build a similar-flat recommender from the 24 hourly columns of 'society_unlabelled.csv': create a 300 by 300 flat-to-flat correlation table, print the 3 flats most similar to F001 (not F001 itself), save them with their correlation as 'similar_flats.csv', and print whether all 3 share F001's household_type in the labelled file. Run Restart & Run All, then push the notebook and output files to your GitHub repository 'unsupervised_ml_portfolio' in a folder named '01_intro'. Hint: `df.set_index('flat_id')[hour_cols].T.corr()` correlates flats, not hours.</p>
-
+"""
 df = pd.read_csv("society_unlabelled.csv")
 print(df)
 
@@ -184,3 +155,4 @@ print(top3_types)
 all_same = (top3_types["household_type"] == f001_type).all()
 
 print("\nDo all 3 flats share F001's household type?", all_same)
+"""
